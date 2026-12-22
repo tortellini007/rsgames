@@ -112,7 +112,15 @@ const Art = (() => {
     g.save(); g.translate(0, -31); g.fillStyle = gold; emblem(g, o.emblem || 'cross', 6); g.restore();
     // Schultern
     for (const s of [-1, 1]) { g.fillStyle = rad(g, s * 14 - 3, -43, 10, sL, st, sD); g.beginPath(); g.ellipse(s * 14, -39, 7.5, 6.5, s * .3, 0, TAU); g.fill(); }
-    if (foe) { // Schild + Speer/Schwert
+    if (foe && o.role === 'bow') { // Bogenschütze
+      arm(1); g.strokeStyle = '#7a4a22'; g.lineWidth = 4; g.beginPath(); g.moveTo(17, -58); g.quadraticCurveTo(38, -34, 17, -8); g.stroke(); g.strokeStyle = '#f4ead0'; g.lineWidth = 1.4; line(g, [[17, -58], [10 - (o.arms || 0) * 9, -33], [17, -8]]); g.stroke(); g.strokeStyle = '#e8d3a0'; g.lineWidth = 2.4; line(g, [[4 - (o.arms || 0) * 7, -33], [36, -33]]); g.stroke(); g.fillStyle = '#dfe6f0'; line(g, [[43, -33], [34, -37], [34, -29]], true); g.fill();
+      g.save(); g.translate(-13, -40); g.rotate(-.35); g.fillStyle = '#6a3f1e'; rr(g, -5, -10, 10, 26, 3); g.fill(); g.fillStyle = '#f2e6c8'; for (const x of [-3, 0, 3]) g.fillRect(x - 1, -17, 2, 8); g.restore();
+    } else if (foe && o.role === 'heal') { // Heiler mit Stab
+      g.strokeStyle = '#e8dcc0'; g.lineWidth = 3.6; g.beginPath(); g.moveTo(17, 0); g.lineTo(19, -66); g.stroke(); arm(1); g.fillStyle = rad(g, 19, -73, 20, 'rgba(140,255,160,.75)', 'rgba(140,255,160,0)'); dot(g, 19, -73, 20); g.fillStyle = rad(g, 16, -76, 11, '#f0fff0', '#48d877', '#12713a'); dot(g, 19, -73, 7.5);
+      g.save(); g.translate(-14, -25); g.fillStyle = '#ffffff'; dot(g, 0, 0, 11); g.fillStyle = '#1fae55'; g.fillRect(-2.6, -8, 5.2, 16); g.fillRect(-8, -2.6, 16, 5.2); g.restore();
+    } else if (foe && o.role === 'shield') { // Turmschild zeigt zum Katapult
+      arm(1); g.fillStyle = lin(g, 10, 0, 34, 0, L, c, D); g.beginPath(); g.moveTo(9, -58); g.quadraticCurveTo(22, -66, 35, -58); g.lineTo(35, -7); g.quadraticCurveTo(22, 2, 9, -7); g.closePath(); g.fill(); g.lineWidth = 3.4; g.strokeStyle = '#d6deea'; g.stroke(); g.strokeStyle = '#59606f'; g.lineWidth = 1; g.stroke(); g.fillStyle = '#eef2f7'; for (const [x, y] of [[13, -54], [31, -54], [13, -11], [31, -11]]) dot(g, x, y, 1.8); g.save(); g.translate(22, -32); g.fillStyle = gold; emblem(g, o.emblem || 'cross', 9); g.restore();
+    } else if (foe) { // Schild + Speer/Schwert
       g.strokeStyle = '#6e4526'; g.lineWidth = 3; g.beginPath(); g.moveTo(17, 0); g.lineTo(19, -66); g.stroke();
       g.fillStyle = lin(g, 14, -80, 24, -66, '#eef2f7', '#8a93a4'); line(g, [[19, -82], [24, -69], [19, -64], [14, -69]], true); g.fill();
       arm(1);
@@ -263,17 +271,35 @@ const Art = (() => {
   const cup = a => [PIV[0] + Math.cos(a) * ARM, PIV[1] + Math.sin(a) * ARM];
   function beam(g, x0, y0, x1, y1, w) { const L = Math.hypot(x1 - x0, y1 - y0); g.save(); g.translate(x0, y0); g.rotate(Math.atan2(y1 - y0, x1 - x0)); g.fillStyle = lin(g, 0, -w / 2, 0, w / 2, '#dc9c58', '#ad6a33', '#6b3918'); rr(g, -w / 2, -w / 2, L + w, w, 3); g.fill(); g.strokeStyle = '#4a240c'; g.lineWidth = 1.4; g.stroke(); g.strokeStyle = 'rgba(75,35,10,.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -1); g.lineTo(L, 1); g.stroke(); g.restore(); }
   function catapultBack(g) { wheel(g, -58, -17, 15); wheel(g, 62, -17, 15); beam(g, -34, -24, 0, -100, 9); beam(g, 40, -24, 6, -100, 9); }
-  function catapult(g, a, type, t) {
+  function catapult(g, a, type, t, big = 1) {
     const [cx, cy] = cup(a);
     beam(g, PIV[0] - Math.cos(a) * 20, PIV[1] - Math.sin(a) * 20, cx - Math.cos(a) * 10, cy - Math.sin(a) * 10, 11);
     g.strokeStyle = '#e9d3a0'; g.lineWidth = 3; g.beginPath(); g.moveTo(-70, -28); g.lineTo(PIV[0] + Math.cos(a) * 62, PIV[1] + Math.sin(a) * 62); g.stroke();
     g.save(); g.translate(cx, cy); g.rotate(a + Math.PI / 2);
-    if (type) { g.save(); g.translate(0, -8); g.rotate(-a - Math.PI / 2); ball(g, type, 19, t); g.restore(); }
+    if (type) { g.save(); g.translate(0, -8 * big); g.rotate(-a - Math.PI / 2); ball(g, type, 19 * big, t); g.restore(); }
     g.fillStyle = lin(g, -20, 0, 20, 0, '#8b93a3', '#4c5361', '#2a2e38'); g.beginPath(); g.moveTo(-21, -7); g.quadraticCurveTo(-18, 15, 0, 15); g.quadraticCurveTo(18, 15, 21, -7); g.quadraticCurveTo(0, 5, -21, -7); g.fill(); g.strokeStyle = '#1c1f27'; g.lineWidth = 1.4; g.stroke(); g.restore();
     beam(g, -76, -26, 78, -26, 15); beam(g, -52, -30, -4, -104, 11); beam(g, 56, -30, 4, -104, 11); beam(g, -12, -108, 26, -108, 13);
     g.fillStyle = '#f2bd43'; dot(g, PIV[0], PIV[1], 8); g.fillStyle = '#7c4d10'; dot(g, PIV[0], PIV[1], 3.4);
     g.save(); g.translate(26, -34); g.fillStyle = '#a5182c'; line(g, [[-15, 0], [15, 0], [15, 17], [0, 25], [-15, 17]], true); g.fill(); g.strokeStyle = '#f2bd43'; g.lineWidth = 2; g.stroke(); g.translate(0, 10); g.fillStyle = '#ffe9ae'; emblem(g, 'cross', 7); g.restore();
     wheel(g, -46, -19, 19); wheel(g, 50, -19, 19);
+  }
+
+  /* ---------- Drache (fliegt nach rechts, Ursprung = Brust) ---------- */
+  function dragon(g, t, fire) {
+    const f = Math.sin(t * 9), R1 = '#e23a2a', R2 = '#8f1420', R3 = '#4a0a18', B = '#ffb84a'; g.save(); g.lineJoin = g.lineCap = 'round';
+    const wing = (dark_, off) => { const u = f * 74 + off; g.fillStyle = dark_ ? lin(g, 0, -140, 0, 20, R3, R2) : lin(g, -20, -150, 10, 10, '#ff8a4a', '#c0222a'); g.beginPath(); g.moveTo(26, -14); g.quadraticCurveTo(14, -80 - u * .6, -34, -118 - u); g.quadraticCurveTo(-52, -74 - u * .7, -84, -84 - u * .55); g.quadraticCurveTo(-82, -48 - u * .4, -122, -44 - u * .2); g.quadraticCurveTo(-92, -22, -100, 0); g.quadraticCurveTo(-60, -14, -40, 6); g.closePath(); g.fill(); g.strokeStyle = R3; g.lineWidth = 3; g.stroke(); g.lineWidth = 4; for (const [x, y] of [[-34, -118 - u], [-84, -84 - u * .55], [-122, -44 - u * .2]]) { g.beginPath(); g.moveTo(22, -14); g.quadraticCurveTo((x + 22) / 2 + 8, y * .7 - 20, x, y); g.stroke(); } };
+    g.save(); g.translate(16, 2); wing(true, 14); g.restore();
+    g.strokeStyle = R3; g.lineWidth = 27; const tail = () => { g.beginPath(); g.moveTo(-40, 8); g.bezierCurveTo(-90, 24, -120, -14 + f * 8, -168, 10 - f * 12); }; tail(); g.stroke(); g.strokeStyle = R1; g.lineWidth = 21; tail(); g.stroke();
+    g.fillStyle = R2; line(g, [[-160, 2 - f * 12], [-206, -10 - f * 16], [-190, 12 - f * 14], [-204, 34 - f * 14], [-160, 20 - f * 12]], true); g.fill();
+    g.fillStyle = lin(g, 0, -34, 0, 38, '#ff6a45', R1, R2); g.beginPath(); g.ellipse(0, 4, 62, 33, -.08, 0, TAU); g.fill(); g.strokeStyle = R3; g.lineWidth = 3; g.stroke();
+    g.strokeStyle = R3; g.lineWidth = 37; const neck = () => { g.beginPath(); g.moveTo(44, -4); g.bezierCurveTo(82, -20, 78, -58, 112, -56); }; neck(); g.stroke(); g.strokeStyle = R1; g.lineWidth = 31; neck(); g.stroke();
+    g.strokeStyle = B; g.lineWidth = 11; g.beginPath(); g.moveTo(-34, 27); g.quadraticCurveTo(34, 38, 62, 6); g.quadraticCurveTo(84, -20, 96, -42); g.stroke(); g.strokeStyle = '#c9782a'; g.lineWidth = 1.6; for (let i = 0; i < 9; i++) { const k = i / 8, x = -28 + k * 100, y = 34 - k * k * 40; g.beginPath(); g.moveTo(x - 3, y - 7); g.lineTo(x + 3, y + 3); g.stroke(); }
+    g.fillStyle = B; for (const [x, y, s] of [[-52, -14, 9], [-30, -28, 12], [-6, -32, 13], [48, -34, 12], [64, -52, 11], [84, -72, 11]]) { line(g, [[x - s * .7, y + 5], [x - s * .5, y - s], [x + s * .7, y + 3]], true); g.fill(); }
+    for (const x of [-26, 14]) { g.strokeStyle = R3; g.lineWidth = 13; line(g, [[x, 26], [x - 14, 44], [x - 2, 52]]); g.stroke(); g.strokeStyle = R1; g.lineWidth = 8; g.stroke(); g.fillStyle = '#fff0d0'; for (let i = 0; i < 3; i++) { line(g, [[x - 4 + i * 5, 50], [x + 3 + i * 5, 61], [x + 1 + i * 5, 49]], true); g.fill(); } }
+    g.save(); g.translate(118, -60); g.rotate(fire ? .42 : .08); g.fillStyle = '#fff0d0'; for (const s of [0, 9]) { g.beginPath(); g.moveTo(-14 + s, -15); g.quadraticCurveTo(-34 + s, -26, -42 + s, -46); g.quadraticCurveTo(-18 + s, -38, -3 + s, -19); g.fill(); }
+    g.fillStyle = R2; g.beginPath(); g.moveTo(-14, 10); g.lineTo(46, fire ? 28 : 15); g.lineTo(44, fire ? 36 : 22); g.lineTo(-4, 23); g.closePath(); g.fill(); g.fillStyle = lin(g, 0, -22, 0, 16, '#ff7a50', R1); g.beginPath(); g.moveTo(-23, 12); g.quadraticCurveTo(-26, -20, 2, -22); g.quadraticCurveTo(24, -20, 34, -8); g.quadraticCurveTo(56, -9, 57, 5); g.lineTo(52, 13); g.lineTo(4, 14); g.closePath(); g.fill(); g.strokeStyle = R3; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { line(g, [[14 + i * 8, 12], [17 + i * 8, 21], [21 + i * 8, 12]], true); g.fill(); } g.fillStyle = R3; dot(g, 48, -2, 2.6); g.fillStyle = '#ffe14a'; g.beginPath(); g.moveTo(6, -12); g.lineTo(24, -5); g.quadraticCurveTo(14, 3, 6, -3); g.fill(); g.fillStyle = '#1a0508'; g.beginPath(); g.ellipse(14, -5, 1.8, 4, 0, 0, TAU); g.fill(); g.strokeStyle = R3; g.lineWidth = 3.4; line(g, [[3, -15], [26, -6]]); g.stroke(); g.restore();
+    wing(false, 0); g.restore();
   }
 
   /* ---------- Landschaft (vorgerendert je Welt) ---------- */
@@ -339,5 +365,5 @@ const Art = (() => {
   }
   const ground = (g, sc, T) => { g.fillStyle = dark(T.soil, .75); g.fillRect(X0, 440, XW, 2600); g.drawImage(sc.ground, X0, -40, XW, 500); };
 
-  return { rng, mix, lite, dark, alpha, canvas, rr, lin, rad, dot, line, ball, knight, emblem, drawBlock, trim, inner, flag, barrel, catapultBack, catapult, cup, scenery, backdrop, ground, PIV, ARM, TAU };
+  return { dragon, rng, mix, lite, dark, alpha, canvas, rr, lin, rad, dot, line, ball, knight, emblem, drawBlock, trim, inner, flag, barrel, catapultBack, catapult, cup, scenery, backdrop, ground, PIV, ARM, TAU };
 })();

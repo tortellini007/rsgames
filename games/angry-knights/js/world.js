@@ -79,9 +79,12 @@ const World = (() => {
   function make(i, code) {
     const r = i / PER | 0, k = i % PER, Z = realm(r), p = (i - 24) / (COUNT - 24); let b, R;
     for (let a = 0; ; a++) { R = rng(i * 7919 + 13 + a * 104729); b = buildCastle(castle(R, p, k, Z)); const n = b.foes.length; if (n >= (k === 4 ? 5 : 4) && n <= 11) break; }
+    // Neue Feindarten ab Reich 9: Schildträger, Bogenschützen, Heiler (eigener Zufall, die Burg selbst bleibt gleich)
+    const Q = rng(i * 31 + 7), kinds = [['shield', 8, 3], ['bow', 10, 2], ['heal', 12, 1]].filter(q => r >= q[1]), had = {}, debut = k === 0 && kinds.find(q => q[1] === r);
+    b.foes.forEach((f, j) => { if (f.k === 3 || !kinds.length) return; const t = debut && !had[debut[0]] ? debut : Q() < .14 + .2 * p ? kinds[Q() * kinds.length | 0] : null; if (t && (had[t[0]] || 0) < t[2]) { f.role = t[0]; had[t[0]] = (had[t[0]] || 0) + 1; } });
     const c = code || (typeof TUNE === 'string' && TUNE[i - 24]) || '5', weak = c > '7', n = weak ? +c - 2 : +c; if (weak) for (const f of b.foes) if (f.k === 2) f.k = 1;
     const x = i % 25, all = team(R, r, k), t = all.slice(0, n), q = i / 25 | 0;
-    return { name: k === 4 ? 'Thron von ' + Z.name : (i < 500 ? 'Burg ' : 'Feste ') + X[x] + Y[(q + x * 7) % 20], lord: k === 4 ? 'Der König und seine Garde' : `Die ${Z.clan}ritter`, team: t, par: n - 1, pal: { id: i, color: Z.color, stone: mix(mix(Z.B.stone, Z.color, .04 + R() * .12), R() < .5 ? '#ffffff' : '#3a3048', R() * .16), roof: mix(R() < .55 ? Z.color : ['#7c3a22', '#35538f', '#3a3f58', '#c8921f', '#2f6a5a'][R() * 5 | 0], '#2a1a30', R() * .3), emblem: Z.emblem, helm: r % 4, glow: Z.B.glow || (R() < .4 ? '#ffd68a' : undefined) }, theme: theme(Z, R, k), ...b };
+    return { news: debut && debut[0], name: k === 4 ? 'Thron von ' + Z.name : (i < 500 ? 'Burg ' : 'Feste ') + X[x] + Y[(q + x * 7) % 20], lord: k === 4 ? 'Der König und seine Garde' : `Die ${Z.clan}ritter`, team: t, par: n - 1, pal: { id: i, color: Z.color, stone: mix(mix(Z.B.stone, Z.color, .04 + R() * .12), R() < .5 ? '#ffffff' : '#3a3048', R() * .16), roof: mix(R() < .55 ? Z.color : ['#7c3a22', '#35538f', '#3a3f58', '#c8921f', '#2f6a5a'][R() * 5 | 0], '#2a1a30', R() * .3), emblem: Z.emblem, helm: r % 4, glow: Z.B.glow || (R() < .4 ? '#ffd68a' : undefined) }, theme: theme(Z, R, k), ...b };
   }
   function level(i) { if (LEVELS[i]) return LEVELS[i]; if (!cache.has(i)) { if (cache.size > 40) cache.clear(); cache.set(i, make(i)); } return cache.get(i); }
   return { realm, level, make, cache };

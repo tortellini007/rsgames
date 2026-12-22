@@ -12,6 +12,8 @@ const Sound = (() => {
       next = ac.currentTime + .1; timer = setInterval(tick, 80);
     } catch (e) { ac = null; }
   }
+  let boss = false;
+  const mood = b => { boss = b; };
   const apply = () => { if (!ac) return; sfx.gain.value = on.sfx ? .8 : 0; mus.gain.value = on.music ? .2 : 0; };
   const set = (k, v) => { on[k] = v; apply(); };
   function tone(f, f2, d, type = 'sine', v = .3, at = 0, out = sfx) { const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .02); }
@@ -33,6 +35,11 @@ const Sound = (() => {
     acid: () => { hiss(5000, 900, .9, .3, 1, 'highpass'); for (let i = 0; i < 7; i++) tone(240 + Math.random() * 300, 620, .09, 'sine', .14, i * .1); },
     drill: () => { tone(95, 150, 1, 'sawtooth', .2); tone(190, 310, 1, 'square', .05); hiss(1800, 2600, 1, .25, 2, 'bandpass'); },
     storm: () => { hiss(300, 1300, 1.2, .5, 1.5, 'bandpass'); hiss(1300, 250, 1.2, .5, 1.5, 'bandpass', 1.1); },
+    roar: () => { tone(150, 48, 1.3, 'sawtooth', .4); tone(97, 38, 1.4, 'square', .16); hiss(900, 160, 1.3, .7, 1.6, 'bandpass'); },
+    burn: () => hiss(700, 1900, .3, .3, .8, 'bandpass'),
+    arrow: () => { tone(900, 320, .1, 'triangle', .2); hiss(3500, 1200, .12, .22, 1, 'bandpass'); },
+    heal: () => [523, 659, 784].forEach((f, i) => tone(f, f, .22, 'sine', .1, i * .07)),
+    mega: () => [196, 262, 330, 392, 523].forEach((f, i) => tone(f, f * 1.02, .3, 'sawtooth', .12, i * .06)),
     split: () => [520, 660, 830].forEach((f, i) => tone(f, f * 1.4, .1, 'triangle', .25, i * .04)),
     foe: () => { tone(430, 120, .24, 'square', .12); tone(1200, 800, .2, 'triangle', .16); hiss(2600, 500, .14, .3); },
     combo: n => [0, 4, 7, 12].forEach((s, i) => tone(392 * 2 ** ((s + n * 2) / 12), 392 * 2 ** ((s + n * 2) / 12), .28, 'sawtooth', .09, i * .055)),
@@ -48,11 +55,12 @@ const Sound = (() => {
     if (!ac || ac.state !== 'running') return; if (next < ac.currentTime) next = ac.currentTime + .05;
     while (next < ac.currentTime + .3) {
       if (on.music) { const at = next - ac.currentTime, i = step % 48, n = M[i], b = B[i / 6 | 0];
+        if (boss && i % 3 === 0) { tone(70, 38, .2, 'sine', .9, at, mus); tone(hz(b - (i % 12 === 9 ? 1 : 0)), hz(b), .3, 'sawtooth', .16, at, mus); }
         if (n) { tone(hz(n), hz(n), .55, 'triangle', .5, at, mus); tone(hz(n) * 2, hz(n) * 2, .22, 'sawtooth', .06, at, mus); }
         if (i % 6 === 0) { tone(hz(b + 12), hz(b + 12), 1.1, 'triangle', .5, at, mus); tone(95, 45, .16, 'sine', .8, at, mus); }
         if (i % 6 === 3) { tone(hz(b + 19), hz(b + 19), .7, 'triangle', .26, at, mus); hiss(2500, 900, .06, .2, 1, 'bandpass', at, mus); } }
-      step++; next += .19;
+      step++; next += boss ? .15 : .19;
     }
   }
-  return { start, play, set, on, suspend: () => ac && ac.suspend().catch(() => {}), resume: () => ac && ac.resume().catch(() => {}) };
+  return { mood, start, play, set, on, suspend: () => ac && ac.suspend().catch(() => {}), resume: () => ac && ac.resume().catch(() => {}) };
 })();
